@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mitochondreya's Birthday Bio-Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #090e1a;
+      --panel-bg: #11192c;
+      --notebook-bg: #f8fafc;
+      --notebook-line: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #475569;
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --violet: #8b5cf6;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 20% 15%, #162340 0%, #090e1a 60%, #050811 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+      overflow-x: hidden;
+    }
+
+    .lab-header {
+      text-align: center;
+      max-width: 820px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      color: #67e8f9;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.78rem;
+      padding: 5px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .lab-header h1 {
+      font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 0%, #67e8f9 55%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.15;
+    }
+
+    .lab-header p {
+      color: #94a3b8;
+      font-size: 0.96rem;
+      margin-top: 6px;
+    }
+
+    .lab-bench {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .lab-bench {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Panel: Lab Protocol Notebook */
+    .notebook {
+      background: var(--notebook-bg);
+      color: var(--ink);
+      border-radius: 18px;
+      padding: 24px 26px 26px 38px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+      position: relative;
+      border: 1px solid #cbd5e1;
+      background-image: linear-gradient(to bottom, transparent 27px, var(--notebook-line) 28px);
+      background-size: 100% 28px;
+    }
+
+    .notebook::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 24px;
+      width: 2px;
+      background: rgba(244, 63, 94, 0.35);
+    }
+
+    .notebook-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      background: var(--notebook-bg);
+    }
+
+    .notebook-top h2 {
+      font-family: 'Fira Code', monospace;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .step-pill {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .protocol-step {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      transition: all 0.25s ease;
+    }
+
+    .protocol-step.active {
+      border-color: var(--cyan);
+      box-shadow: 0 6px 20px rgba(6, 182, 212, 0.16);
+    }
+
+    .protocol-step.done {
+      border-color: var(--emerald);
+      background: rgba(236, 253, 245, 0.95);
+    }
+
+    .protocol-step.locked {
+      opacity: 0.58;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .step-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-status {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .status-pending { background: #e2e8f0; color: #475569; }
+    .status-active { background: #cffafe; color: #0e7490; }
+    .status-done { background: #d1fae5; color: #047857; }
+
+    .step-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .margin-note {
+      font-family: 'Caveat', cursive;
+      font-size: 1.25rem;
+      color: #be123c;
+      margin-top: 10px;
+      transform: rotate(-1deg);
+      background: rgba(255, 255, 255, 0.85);
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 6px;
+    }
+
+    /* Right Panel: Interactive Bio-Lab Workbench */
+    .workbench {
+      background: var(--panel-bg);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bench-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .bench-title {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.88rem;
+      color: #67e8f9;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .progress-bar {
+      width: 110px;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition: width 0.35s ease;
+    }
+
+    .stage-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+      text-align: center;
+      padding: 10px;
+    }
+
+    /* Stage 1: ATP Clicker */
+    .mito-btn {
+      background: radial-gradient(circle at 35% 35%, #34d399, #059669 65%, #064e3b 100%);
+      border: 3px solid #6ee7b7;
+      border-radius: 999px;
+      width: 195px;
+      height: 120px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 35px rgba(16, 185, 129, 0.45);
+      transition: transform 0.08s ease, box-shadow 0.2s ease;
+      position: relative;
+      margin: 14px auto;
+    }
+
+    .mito-btn:active {
+      transform: scale(0.93);
+    }
+
+    .atp-meter {
+      width: 100%;
+      max-width: 300px;
+      height: 18px;
+      background: #1e293b;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      overflow: hidden;
+      margin: 12px auto 6px;
+    }
+
+    .atp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #facc15);
+      transition: width 0.15s ease;
+    }
+
+    /* Stage 2: Memory Match Game */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 380px;
+      margin: 14px auto;
+    }
+
+    .mem-card {
+      aspect-ratio: 1 / 1;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      font-size: 1.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .mem-card:hover:not(.flipped):not(.matched) {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+    }
+
+    .mem-card.flipped {
+      background: #0f172a;
+      border-color: var(--cyan);
+    }
+
+    .mem-card.matched {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--emerald);
+      cursor: default;
+    }
+
+    /* Stage 3: Serum Flask Mixer */
+    .flask-wrap {
+      position: relative;
+      width: 150px;
+      height: 170px;
+      margin: 8px auto 14px;
+    }
+
+    .reagent-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .reagent-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .reagent-btn.selected {
+      border-color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Stage 4: Bunsen Burner */
+    .flame {
+      transform-origin: center bottom;
+      animation: flicker 0.35s infinite alternate ease-in-out;
+    }
+
+    @keyframes flicker {
+      0% { transform: scaleY(0.95) scaleX(1.02); }
+      100% { transform: scaleY(1.06) scaleX(0.96); }
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, var(--cyan), #2563eb);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(6, 182, 212, 0.35);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .console-log {
+      background: #070b14;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.78rem;
+      color: #34d399
